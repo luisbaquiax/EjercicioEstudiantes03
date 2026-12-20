@@ -1,7 +1,7 @@
 package com.luisbaquiax.estudianteasignacion.auth.domain;
 
-public enum Role {
+import java.util.Set;
 
-    ADMIN,
-    READER
+/** Agrupa los permisos que reciben todas las cuentas con este rol. */
+public record Role(Long id, RoleName name, Set<String> permissions) {
 }

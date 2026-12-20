@@ -30,6 +30,14 @@ public class AssignCourseEndpoint {
                                             schema = @Schema(implementation = ProblemDetail.class)
                                     )
                             ),
+                            @ApiResponse(
+                                    responseCode = "403",
+                                    description = "Falta el permiso enrollments:write",
+                                    content = @Content(
+                                            mediaType = "application/problem+json",
+                                            schema = @Schema(implementation = ProblemDetail.class)
+                                    )
+                            ),
                             @ApiResponse(responseCode = "400", description = "Entrada inválida",
                                     content = @Content(
                                             mediaType = "application/problem+json",

@@ -4,6 +4,8 @@ package com.luisbaquiax.estudianteasignacion.shared.application.api.security;
 public final class Permissions {
 
     public static final String COURSES_WRITE = "courses:write";
+    public static final String STUDENTS_WRITE = "students:write";
+    public static final String ENROLLMENTS_WRITE = "enrollments:write";
 
     private Permissions() {
     }

@@ -1,11 +1,10 @@
 package com.luisbaquiax.estudianteasignacion.auth.infrastructure.config;
 
 import com.luisbaquiax.estudianteasignacion.auth.application.port.out.PasswordHasher;
+import com.luisbaquiax.estudianteasignacion.auth.application.port.out.RoleRepository;
 import com.luisbaquiax.estudianteasignacion.auth.application.port.out.UserAccountRepository;
-import com.luisbaquiax.estudianteasignacion.auth.domain.Role;
+import com.luisbaquiax.estudianteasignacion.auth.domain.RoleName;
 import com.luisbaquiax.estudianteasignacion.auth.domain.UserAccount;
-import com.luisbaquiax.estudianteasignacion.shared.application.api.security.Permissions;
-import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -20,28 +19,26 @@ public class InitialUsersLoader implements ApplicationRunner {
 
     private final InitialUsersProperties properties;
     private final UserAccountRepository accounts;
+    private final RoleRepository roles;
     private final PasswordHasher passwords;
 
     @Override
     public void run(ApplicationArguments args) {
-        create(properties.admin(), Role.ADMIN, Set.of(Permissions.COURSES_WRITE));
-        create(properties.reader(), Role.READER, Set.of());
+        create(properties.admin(), RoleName.ADMIN);
+        create(properties.student(), RoleName.STUDENT);
     }
 
-    private void create(
-            InitialUsersProperties.Credentials credentials,
-            Role role,
-            Set<String> permissions) {
-
+    private void create(InitialUsersProperties.Credentials credentials, RoleName roleName) {
         if (accounts.findByUsername(credentials.username()).isPresent())
             return;
 
+        var role = roles.findByName(roleName)
+                .orElseThrow(() -> new IllegalStateException("Falta el rol " + roleName));
         accounts.save(new UserAccount(
                 null,
                 credentials.username(),
                 passwords.hash(credentials.password()),
-                role,
-                permissions
+                role
         ));
     }
 }

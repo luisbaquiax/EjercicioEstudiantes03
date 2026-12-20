@@ -34,6 +34,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: Falta el permiso students:write
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
         "400":
           description: Entrada inválida
           content:
@@ -125,6 +131,12 @@ paths:
                 $ref: "#/components/schemas/AssignCourseResponse"
         "401":
           description: Token ausente o inválido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: Falta el permiso enrollments:write
           content:
             application/problem+json:
               schema:

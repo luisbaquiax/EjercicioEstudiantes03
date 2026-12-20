@@ -7,5 +7,5 @@ public interface UserAccountRepository {
 
     Optional<UserAccount> findByUsername(String username);
 
-    UserAccount save(UserAccount account);
+    void save(UserAccount account);
 }

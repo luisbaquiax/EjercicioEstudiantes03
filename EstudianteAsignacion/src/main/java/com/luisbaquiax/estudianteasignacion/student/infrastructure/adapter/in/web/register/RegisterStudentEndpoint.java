@@ -34,6 +34,14 @@ public class RegisterStudentEndpoint {
                         )
                 ),
                 @ApiResponse(
+                        responseCode = "403",
+                        description = "Falta el permiso students:write",
+                        content = @Content(
+                                mediaType = "application/problem+json",
+                                schema = @Schema(implementation = ProblemDetail.class)
+                        )
+                ),
+                @ApiResponse(
                         responseCode = "400",
                         description = "Entrada inválida",
                         content = @Content(

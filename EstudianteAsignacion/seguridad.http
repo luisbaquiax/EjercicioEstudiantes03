@@ -14,14 +14,14 @@ Content-Type: application/json
   "password": "{{$dotenv ADMIN_PASSWORD}}"
 }
 
-### Token de la cuenta READER: autenticada, pero sin permisos
-# @name loginReader
+### Token de la cuenta STUDENT: autenticada, pero sin permisos de escritura
+# @name loginStudent
 POST {{host}}/api/auth/login
 Content-Type: application/json
 
 {
-  "username": "{{$dotenv READER_USERNAME}}",
-  "password": "{{$dotenv READER_PASSWORD}}"
+  "username": "{{$dotenv STUDENT_USERNAME}}",
+  "password": "{{$dotenv STUDENT_PASSWORD}}"
 }
 
 ### 1. Acceso válido: token con courses:write -> 201
@@ -64,12 +64,12 @@ Content-Type: application/json
 #   "title": "Unauthorized",
 #   "type": "urn:estudianteasignacion:problem:unauthenticated",
 #   "code": "UNAUTHENTICATED",
-#   "timestamp": "2026-12-20T17:31:59.376759547Z"
+#   "timestamp": "2026-12-20T17:45:49.048750884Z"
 # }
 
 ### 3. Token válido sin courses:write -> 403
 POST {{host}}/api/courses
-Authorization: Bearer {{loginReader.response.body.$.accessToken}}
+Authorization: Bearer {{loginStudent.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -89,5 +89,5 @@ Content-Type: application/json
 #   "title": "Forbidden",
 #   "type": "urn:estudianteasignacion:problem:access-denied",
 #   "code": "ACCESS_DENIED",
-#   "timestamp": "2026-12-20T17:31:59.396463599Z"
+#   "timestamp": "2026-12-20T17:45:49.067984973Z"
 # }

@@ -41,6 +41,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, DOCUMENTATION_ROUTES).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/courses")
                         .hasAuthority(Permissions.COURSES_WRITE)
+                        .requestMatchers(HttpMethod.POST, "/api/students")
+                        .hasAuthority(Permissions.STUDENTS_WRITE)
+                        .requestMatchers(HttpMethod.POST, "/api/students/{id}/courses")
+                        .hasAuthority(Permissions.ENROLLMENTS_WRITE)
                         .anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(entryPoint)

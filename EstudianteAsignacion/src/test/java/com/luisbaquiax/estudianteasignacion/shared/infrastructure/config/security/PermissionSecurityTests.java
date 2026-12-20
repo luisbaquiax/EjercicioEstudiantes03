@@ -19,6 +19,8 @@ import java.time.Instant;
 import java.util.List;
 import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -37,8 +39,8 @@ import org.springframework.test.web.servlet.ResultActions;
 @WebMvcTest(
         controllers = RegisterCourseEndpoint.class,
         properties = {
-                "app.security.jwt.secret=" + CoursePermissionTests.SECRET,
-                "app.security.jwt.issuer=" + CoursePermissionTests.ISSUER,
+                "app.security.jwt.secret=" + PermissionSecurityTests.SECRET,
+                "app.security.jwt.issuer=" + PermissionSecurityTests.ISSUER,
                 "app.security.jwt.expiration=1h"
         })
 @Import({
@@ -50,7 +52,7 @@ import org.springframework.test.web.servlet.ResultActions;
         ProblemDetailFactory.class,
         TimeConfig.class
 })
-class CoursePermissionTests {
+class PermissionSecurityTests {
 
     static final String SECRET = "clave-exclusiva-de-pruebas-0123456789";
     static final String ISSUER = "emisor-de-pruebas";
@@ -78,6 +80,16 @@ class CoursePermissionTests {
                 .andExpect(jsonPath("$.status").value(403))
                 .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
         verifyNoInteractions(useCase);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/api/students", "/api/students/1/courses"})
+    void rejectsPermissionFromAnotherOperation(String route) throws Exception {
+        mvc.perform(post(route).header(
+                        HttpHeaders.AUTHORIZATION,
+                        "Bearer " + token(SECRET, ISSUER, 3600, WRITE)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
     }
 
     @Test

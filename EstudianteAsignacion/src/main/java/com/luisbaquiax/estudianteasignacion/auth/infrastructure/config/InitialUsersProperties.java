@@ -11,7 +11,7 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "app.security.initial-users")
 public record InitialUsersProperties(
         @NotNull @Valid Credentials admin,
-        @NotNull @Valid Credentials reader) {
+        @NotNull @Valid Credentials student) {
 
     public record Credentials(@NotBlank String username, @NotBlank String password) {
 

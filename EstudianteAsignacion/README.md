@@ -20,8 +20,8 @@ Flyway crea el esquema automáticamente al iniciar; Hibernate valida que las ent
 | `APP_PORT` | Puerto publicado por Docker Compose |
 | `JWT_SECRET` | Clave de firma HS256, de al menos 32 bytes: `openssl rand -hex 32` |
 | `JWT_ISSUER`, `JWT_EXPIRATION` | Emisor exigido y vigencia del token (opcionales) |
-| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Cuenta inicial con el permiso `courses:write` |
-| `READER_USERNAME`, `READER_PASSWORD` | Cuenta inicial sin permisos |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Cuenta inicial con rol `ADMIN` |
+| `STUDENT_USERNAME`, `STUDENT_PASSWORD` | Cuenta inicial con rol `STUDENT` |
 
 Las cuentas se crean al arrancar, solo si no existen, y su contraseña se guarda con BCrypt. Cambiar después la contraseña en `.env` no modifica una cuenta ya creada.
 
@@ -34,9 +34,13 @@ La API no guarda sesión: cada petición lleva un JWT en `Authorization: Bearer 
 | `POST /api/auth/login` | Pública |
 | `GET /swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs`, `/v3/api-docs/swagger-config` | Pública |
 | `POST /api/courses` | Permiso `courses:write` |
+| `POST /api/students` | Permiso `students:write` |
+| `POST /api/students/{id}/courses` | Permiso `enrollments:write` |
 | Todas las demás | Cualquier token válido |
 
-La regla usa `hasAuthority("courses:write")`, no el rol: un token con rol `ADMIN` sin ese permiso también recibe 403.
+Cada usuario tiene un rol (`roles`) y cada rol agrupa permisos (`role_permissions`). `ADMIN` tiene los tres permisos de escritura; `STUDENT` no tiene ninguno y solo puede consultar.
+
+Al iniciar sesión, los permisos del rol se copian al token. Las reglas usan `hasAuthority` con el permiso, no con el rol: un token con rol `ADMIN` sin `courses:write` también recibe 403. Un cambio de permisos se aplica en el siguiente inicio de sesión.
 
 ### Obtener un token
 
@@ -49,7 +53,7 @@ TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/login \
   | sed -E 's/.*"accessToken":"([^"]+)".*/\1/')
 ```
 
-Para probar el 403, repite la petición con `READER_USERNAME` y `READER_PASSWORD`. En Swagger, pega el token en **Authorize**.
+Para probar el 403, repite la petición con `STUDENT_USERNAME` y `STUDENT_PASSWORD`. En Swagger, pega el token en **Authorize**.
 
 ### Evidencia
 
@@ -87,4 +91,4 @@ Arquitectura: adaptador web → puerto de entrada → servicio de aplicación �
 
 ## Pruebas
 
-`./mvnw test -Dtest=CoursePermissionTests` verifica la cadena de seguridad sin base de datos: permiso presente (201), permiso ausente con rol `ADMIN` (403) y token ausente, vencido, de otro emisor o firmado con otra clave (401). `./mvnw test` requiere además PostgreSQL y las variables de `.env`.
+`./mvnw test -Dtest=PermissionSecurityTests` verifica la cadena de seguridad sin base de datos: permiso presente (201), permiso ausente con rol `ADMIN` (403) y token ausente, vencido, de otro emisor o firmado con otra clave (401). `./mvnw test` requiere además PostgreSQL y las variables de `.env`.

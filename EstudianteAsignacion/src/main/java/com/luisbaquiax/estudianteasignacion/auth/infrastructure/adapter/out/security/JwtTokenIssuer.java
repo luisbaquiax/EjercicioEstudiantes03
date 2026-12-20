@@ -15,7 +15,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Component;
 
-/** Emite el JWT propio con el rol y los permisos en claims separados. */
+/** Emite el JWT propio con el rol y sus permisos en claims separados. */
 @Component
 @RequiredArgsConstructor
 public class JwtTokenIssuer implements TokenIssuer {
@@ -35,8 +35,8 @@ public class JwtTokenIssuer implements TokenIssuer {
                 .issuedAt(now)
                 .expiresAt(expiresAt)
                 .subject(account.username())
-                .claim("roles", List.of(account.role().name()))
-                .claim("permissions", List.copyOf(account.permissions()))
+                .claim("roles", List.of(account.role().name().name()))
+                .claim("permissions", List.copyOf(account.role().permissions()))
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         String token = encoder
