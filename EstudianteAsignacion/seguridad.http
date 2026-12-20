@@ -1,5 +1,6 @@
 # Ejercicio 4: acceso válido, 401 y 403.
-# Se ejecuta con la extensión REST Client de VS Code, que lee las credenciales de .env.
+# Se ejecuta con el cliente HTTP de IntelliJ y el entorno "local", definido en
+# http-client.private.env.json (no se sube a Git; ver README).
 # Las respuestas comentadas se observaron el 2026-12-20 con docker compose.
 
 @host = http://localhost:8080
@@ -10,9 +11,11 @@ POST {{host}}/api/auth/login
 Content-Type: application/json
 
 {
-  "username": "{{$dotenv ADMIN_USERNAME}}",
-  "password": "{{$dotenv ADMIN_PASSWORD}}"
+  "username": "{{ADMIN_USERNAME}}",
+  "password": "{{ADMIN_PASSWORD}}"
 }
+
+> {% client.global.set("adminToken", response.body.accessToken); %}
 
 ### Token de la cuenta STUDENT: autenticada, pero sin permisos de escritura
 # @name loginStudent
@@ -20,30 +23,21 @@ POST {{host}}/api/auth/login
 Content-Type: application/json
 
 {
-  "username": "{{$dotenv STUDENT_USERNAME}}",
-  "password": "{{$dotenv STUDENT_PASSWORD}}"
+  "username": "{{STUDENT_USERNAME}}",
+  "password": "{{STUDENT_PASSWORD}}"
 }
+
+> {% client.global.set("studentToken", response.body.accessToken); %}
 
 ### 1. Acceso válido: token con courses:write -> 201
 # Si MAT1 ya existe responde 409; en ese caso, cambia el código.
-POST {{host}}/api/courses
-Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
-Content-Type: application/json
-
-{
-  "codigo": "MAT1",
-  "nombre": "Matemática",
-  "cupo": 30
-}
-
 # Respuesta observada:
 # HTTP/1.1 201
 # Content-Type: application/json
 #
 # {"id":1,"codigo":"MAT1","nombre":"Matemática","cupo":30}
-
-### 2. Sin token -> 401
 POST {{host}}/api/courses
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 {
@@ -52,6 +46,7 @@ Content-Type: application/json
   "cupo": 30
 }
 
+### 2. Sin token -> 401
 # Respuesta observada:
 # HTTP/1.1 401
 # WWW-Authenticate: Bearer
@@ -66,10 +61,7 @@ Content-Type: application/json
 #   "code": "UNAUTHENTICATED",
 #   "timestamp": "2026-12-20T17:45:49.048750884Z"
 # }
-
-### 3. Token válido sin courses:write -> 403
 POST {{host}}/api/courses
-Authorization: Bearer {{loginStudent.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -78,6 +70,7 @@ Content-Type: application/json
   "cupo": 30
 }
 
+### 3. Token válido sin courses:write -> 403
 # Respuesta observada:
 # HTTP/1.1 403
 # Content-Type: application/problem+json;charset=UTF-8
@@ -91,3 +84,12 @@ Content-Type: application/json
 #   "code": "ACCESS_DENIED",
 #   "timestamp": "2026-12-20T17:45:49.067984973Z"
 # }
+POST {{host}}/api/courses
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "codigo": "MAT1",
+  "nombre": "Matemática",
+  "cupo": 30
+}

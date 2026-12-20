@@ -57,7 +57,11 @@ Para probar el 403, repite la petición con `STUDENT_USERNAME` y `STUDENT_PASSWO
 
 ### Evidencia
 
-[`seguridad.http`](seguridad.http) contiene las peticiones y las respuestas observadas: acceso válido (201), 401 y 403. Se ejecuta con la extensión REST Client de VS Code.
+[`seguridad.http`](seguridad.http) contiene las peticiones y las respuestas observadas: acceso válido (201), 401 y 403. Se ejecuta con el cliente HTTP de IntelliJ:
+
+1. Copia `http-client.private.env.example.json` a `http-client.private.env.json` y complétalo con las mismas credenciales de `.env`. Git ignora la copia.
+
+2. Abre `seguridad.http`, elige el entorno `local` en **Run with** y ejecuta todas las peticiones. Los dos inicios de sesión guardan los tokens que usan las demás.
 
 ## Ejemplos
 
