@@ -1,0 +1,93 @@
+# Ejercicio 4: acceso válido, 401 y 403.
+# Se ejecuta con la extensión REST Client de VS Code, que lee las credenciales de .env.
+# Las respuestas comentadas se observaron el 2026-12-20 con docker compose.
+
+@host = http://localhost:8080
+
+### Token de la cuenta ADMIN: incluye el permiso courses:write
+# @name loginAdmin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "{{$dotenv ADMIN_USERNAME}}",
+  "password": "{{$dotenv ADMIN_PASSWORD}}"
+}
+
+### Token de la cuenta READER: autenticada, pero sin permisos
+# @name loginReader
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "{{$dotenv READER_USERNAME}}",
+  "password": "{{$dotenv READER_PASSWORD}}"
+}
+
+### 1. Acceso válido: token con courses:write -> 201
+# Si MAT1 ya existe responde 409; en ese caso, cambia el código.
+POST {{host}}/api/courses
+Authorization: Bearer {{loginAdmin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "codigo": "MAT1",
+  "nombre": "Matemática",
+  "cupo": 30
+}
+
+# Respuesta observada:
+# HTTP/1.1 201
+# Content-Type: application/json
+#
+# {"id":1,"codigo":"MAT1","nombre":"Matemática","cupo":30}
+
+### 2. Sin token -> 401
+POST {{host}}/api/courses
+Content-Type: application/json
+
+{
+  "codigo": "MAT1",
+  "nombre": "Matemática",
+  "cupo": 30
+}
+
+# Respuesta observada:
+# HTTP/1.1 401
+# WWW-Authenticate: Bearer
+# Content-Type: application/problem+json;charset=UTF-8
+#
+# {
+#   "detail": "Se requiere un token válido para acceder a este recurso",
+#   "instance": "/api/courses",
+#   "status": 401,
+#   "title": "Unauthorized",
+#   "type": "urn:estudianteasignacion:problem:unauthenticated",
+#   "code": "UNAUTHENTICATED",
+#   "timestamp": "2026-12-20T17:31:59.376759547Z"
+# }
+
+### 3. Token válido sin courses:write -> 403
+POST {{host}}/api/courses
+Authorization: Bearer {{loginReader.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "codigo": "MAT1",
+  "nombre": "Matemática",
+  "cupo": 30
+}
+
+# Respuesta observada:
+# HTTP/1.1 403
+# Content-Type: application/problem+json;charset=UTF-8
+#
+# {
+#   "detail": "No tiene permiso para realizar esta operación",
+#   "instance": "/api/courses",
+#   "status": 403,
+#   "title": "Forbidden",
+#   "type": "urn:estudianteasignacion:problem:access-denied",
+#   "code": "ACCESS_DENIED",
+#   "timestamp": "2026-12-20T17:31:59.396463599Z"
+# }

@@ -1,0 +1,490 @@
+openapi: 3.1.0
+info:
+  title: Inscripción de estudiantes
+  description: API de estudiantes y asignación de cursos
+  version: "1.0"
+servers:
+- url: http://localhost:8080
+  description: Generated server url
+security:
+- bearerAuth: []
+paths:
+  /api/students:
+    post:
+      tags:
+      - register-student-endpoint
+      summary: Registrar estudiante
+      operationId: execute
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterStudentRequest"
+        required: true
+      responses:
+        "201":
+          description: Creado
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RegisterStudentResponse"
+        "401":
+          description: Token ausente o inválido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Entrada inválida
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: Ya existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Error interno
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+  /api/students/{id}/courses:
+    get:
+      tags:
+      - list-student-courses-endpoint
+      summary: Listar cursos del estudiante
+      operationId: execute_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Cursos
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ListStudentCoursesResponse"
+        "401":
+          description: Token ausente o inválido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Entrada inválida
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Estudiante inexistente
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Error interno
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+    post:
+      tags:
+      - assign-course-endpoint
+      summary: Asignar curso
+      operationId: execute_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignCourseRequest"
+        required: true
+      responses:
+        "201":
+          description: Asignado
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AssignCourseResponse"
+        "401":
+          description: Token ausente o inválido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Entrada inválida
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Recurso inexistente
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: Regla de negocio
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Error interno
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+  /api/courses:
+    get:
+      tags:
+      - list-courses-endpoint
+      summary: Listar cursos
+      operationId: execute_3
+      responses:
+        "200":
+          description: Lista de cursos
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ListCoursesResponse"
+        "401":
+          description: Token ausente o inválido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Error interno
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+    post:
+      tags:
+      - register-course-endpoint
+      summary: Registrar curso
+      operationId: execute_4
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterCourseRequest"
+        required: true
+      responses:
+        "201":
+          description: Creado
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RegisterCourseResponse"
+        "401":
+          description: Token ausente o inválido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "403":
+          description: Falta el permiso courses:write
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Entrada inválida
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: Ya existe
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Error interno
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+  /api/auth/login:
+    post:
+      tags:
+      - login-endpoint
+      summary: Iniciar sesión
+      operationId: execute_5
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          description: Token emitido
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          description: Entrada inválida
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Credenciales incorrectas
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security: []
+  /api/courses/{code}/students:
+    get:
+      tags:
+      - list-course-students-endpoint
+      summary: Listar estudiantes asignados a un curso por fecha
+      description: El rango de fechas es inclusivo.
+      operationId: execute_6
+      parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        "200":
+          description: Estudiantes asignados
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CourseStudentResponse"
+        "401":
+          description: Token ausente o inválido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "400":
+          description: Rango inválido
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Curso inexistente
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Error interno
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+components:
+  schemas:
+    ProblemDetail:
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri
+        properties:
+          type: object
+          additionalProperties: {}
+    RegisterStudentRequest:
+      type: object
+      properties:
+        carne:
+          type: string
+          minLength: 1
+        nombre:
+          type: string
+          minLength: 1
+        correo:
+          type: string
+          format: email
+          minLength: 1
+      required:
+      - carne
+      - correo
+      - nombre
+    RegisterStudentResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        carne:
+          type: string
+        nombre:
+          type: string
+        correo:
+          type: string
+    AssignCourseRequest:
+      type: object
+      properties:
+        courseId:
+          type: integer
+          format: int64
+      required:
+      - courseId
+    AssignCourseResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        studentId:
+          type: integer
+          format: int64
+        courseId:
+          type: integer
+          format: int64
+        fechaAsignacion:
+          type: string
+          format: date
+    RegisterCourseRequest:
+      type: object
+      properties:
+        codigo:
+          type: string
+          minLength: 1
+        nombre:
+          type: string
+          minLength: 1
+        cupo:
+          type: integer
+          format: int32
+      required:
+      - codigo
+      - cupo
+      - nombre
+    RegisterCourseResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        codigo:
+          type: string
+        nombre:
+          type: string
+        cupo:
+          type: integer
+          format: int32
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+      required:
+      - password
+      - username
+    LoginResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    ListStudentCoursesResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        codigo:
+          type: string
+        nombre:
+          type: string
+        cupo:
+          type: integer
+          format: int32
+    ListCoursesResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        codigo:
+          type: string
+        nombre:
+          type: string
+        cupo:
+          type: integer
+          format: int32
+    CourseStudentResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        carne:
+          type: string
+        nombre:
+          type: string
+        correo:
+          type: string
+        fechaAsignacion:
+          type: string
+          format: date
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
