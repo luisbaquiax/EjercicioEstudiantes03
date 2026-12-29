@@ -28,6 +28,12 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/RegisterStudentResponse"
+        "400":
+          description: Entrada inválida
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
         "401":
           description: Token ausente o inválido
           content:
@@ -36,12 +42,6 @@ paths:
                 $ref: "#/components/schemas/ProblemDetail"
         "403":
           description: Falta el permiso students:write
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetail"
-        "400":
-          description: Entrada inválida
           content:
             application/problem+json:
               schema:
@@ -80,14 +80,14 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/ListStudentCoursesResponse"
-        "401":
-          description: Token ausente o inválido
+        "400":
+          description: Entrada inválida
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetail"
-        "400":
-          description: Entrada inválida
+        "401":
+          description: Token ausente o inválido
           content:
             application/problem+json:
               schema:
@@ -129,6 +129,12 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/AssignCourseResponse"
+        "400":
+          description: Entrada inválida
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
         "401":
           description: Token ausente o inválido
           content:
@@ -137,12 +143,6 @@ paths:
                 $ref: "#/components/schemas/ProblemDetail"
         "403":
           description: Falta el permiso enrollments:write
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetail"
-        "400":
-          description: Entrada inválida
           content:
             application/problem+json:
               schema:
@@ -210,6 +210,12 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/RegisterCourseResponse"
+        "400":
+          description: Entrada inválida
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
         "401":
           description: Token ausente o inválido
           content:
@@ -218,12 +224,6 @@ paths:
                 $ref: "#/components/schemas/ProblemDetail"
         "403":
           description: Falta el permiso courses:write
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetail"
-        "400":
-          description: Entrada inválida
           content:
             application/problem+json:
               schema:
@@ -306,14 +306,14 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/CourseStudentResponse"
-        "401":
-          description: Token ausente o inválido
+        "400":
+          description: Rango inválido
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetail"
-        "400":
-          description: Rango inválido
+        "401":
+          description: Token ausente o inválido
           content:
             application/problem+json:
               schema:

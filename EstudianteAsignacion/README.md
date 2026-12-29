@@ -91,7 +91,26 @@ Todos los errores usan Problem Details (`application/problem+json`) con `type`, 
 | 409 | COURSE_FULL | Curso sin cupo |
 | 500 | INTERNAL_ERROR | Error interno |
 
-Arquitectura: adaptador web → puerto de entrada → servicio de aplicación → puerto de salida → adaptador JPA → PostgreSQL. Cada feature separa sus puertos en `application/port/in` y `application/port/out`, y sus adaptadores en `infrastructure/adapter/in` y `infrastructure/adapter/out`.
+## Arquitectura
+
+Monolito modular con Spring Modulith. Cada módulo (`auth`, `student`, `course`, `enrollment`) sigue la misma estructura:
+
+```
+<modulo>/
+├── package-info.java        módulo y dependencias permitidas
+├── domain/models/           modelos de dominio
+├── application/
+│   ├── api/                 contratos públicos para otros módulos
+│   ├── <Modulo>Api.java     implementación de esos contratos
+│   └── port/out/            puertos de salida (repositorios, hash, tokens)
+├── usecases/<caso>/
+│   ├── application/         Command, Result y UseCase
+│   └── http/                Endpoint, Request, Response y HttpMapper
+└── infrastructure/
+    └── persistence/         adapters, entities, mappers y repositories
+```
+
+Flujo de una petición: endpoint → caso de uso → puerto de salida → adaptador JPA → PostgreSQL. Un módulo solo puede usar `application/api` de otro y el módulo `shared`; `ModularityTests` lo verifica.
 
 ## Pruebas
 
