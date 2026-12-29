@@ -17,6 +17,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     private static final String LOGIN_ROUTE = "/api/auth/login";
+    private static final String HEALTH_ROUTE = "/actuator/health";
 
     private static final String[] DOCUMENTATION_ROUTES = {
             "/v3/api-docs",
@@ -39,6 +40,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.POST, LOGIN_ROUTE).permitAll()
                         .requestMatchers(HttpMethod.GET, DOCUMENTATION_ROUTES).permitAll()
+                        .requestMatchers(HttpMethod.GET, HEALTH_ROUTE).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/courses")
                         .hasAuthority(Permissions.COURSES_WRITE)
                         .requestMatchers(HttpMethod.POST, "/api/students")
